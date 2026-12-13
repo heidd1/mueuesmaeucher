@@ -2,6 +2,20 @@
     box-sizing: border-box;
 }
 
+/* ===================== FARBEN =====================
+   Hier an einer Stelle anpassen, der Rest der Seite benutzt diese Variablen.
+   Grün und Beige sind die Farben aus Wappen, Standplan und ABC.
+   --gruen:        Header, Footer, aktiver Tab, Überschriften, Fokusrahmen
+   --gruen-dunkel: Hover-Zustand (Maus darüber) bei grünen Elementen
+   --beige:        Seitenhintergrund links und rechts vom weissen Inhalt
+   --creme:        helle Flächen auf Grün (Logo-Hintergrund, aktive Seite im Menü) */
+:root {
+    --gruen: #004900;
+    --gruen-dunkel: #003300;
+    --beige: #e9ddaf;
+    --creme: #f6efd8;
+}
+
 /* ===================== SAISON-SCHALTER =====================
    Alles mit der Klasse "saison-weihnachtsmarkt" (Link in der Navigation,
    Button auf der Startseite) ist nur während der Weihnachtsmarkt-Saison sichtbar.
@@ -18,7 +32,7 @@ html, body {
     margin: 0;
     padding: 0;
     font-family: "Oswald", sans-serif;
-    background: #f3f1ec;
+    background: var(--beige);
     color: #2f2f2f;
 }
 
@@ -65,24 +79,75 @@ html.no-snow body::before {
 
 /* Sichtbarer Fokus für Tastatur-Nutzer (erscheint nicht bei Mausklicks) */
 :focus-visible {
-    outline: 3px solid #775420;
+    outline: 3px solid var(--gruen);
     outline-offset: 2px;
 }
 
+/* Auf grünem bzw. dunklem Grund ist ein weisser Rahmen besser sichtbar. */
 header :focus-visible,
 .lightbox :focus-visible {
     outline-color: #fff;
 }
 
+/* Header: Logo und Vereinsname nebeneinander, das Menü darunter.
+   flex-wrap + flex-basis: 100% beim Menü erzwingt den Umbruch in eine eigene Zeile.
+   Seitlich 60px Abstand, damit der Schnee-Knopf (oben rechts) nichts überdeckt. */
 header {
-    background: #775420;
+    background: var(--gruen);
     color: #fff;
-    text-align: center;
-    padding: 30px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 20px;
+    padding: 16px 60px 12px;
 }
 
+header > a {
+    line-height: 0; /* kein Leerraum unter dem Bild */
+}
+
+/* Logo als helles, rundes Abzeichen: Das Wappen ist selbst grün und würde
+   sonst im grünen Header verschwinden. object-fit: contain zeigt das ganze
+   (hochformatige) Wappen im quadratischen Kreis, ohne es zu verzerren. */
 header img {
-    max-height: 140px;
+    display: block;
+    width: 100px;
+    height: 100px;
+    padding: 10px;
+    object-fit: contain;
+    background: var(--creme);
+    border-radius: 50%;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 38px); /* wächst mit der Bildschirmbreite, zwischen 26 und 38px */
+}
+
+/* Auf dem Handy: alles etwas kompakter */
+@media (max-width: 600px) {
+    header {
+        column-gap: 12px;
+        padding: 12px 52px 10px;
+    }
+
+    header img {
+        width: 68px;
+        height: 68px;
+        padding: 7px;
+    }
+
+    header nav {
+        gap: 4px;
+        margin-top: 8px;
+    }
+
+    header nav a {
+        padding: 5px 9px;
+        font-size: 15px;
+    }
 }
 
 .snow-toggle {
@@ -121,11 +186,12 @@ header img {
 }
 
 nav {
+    flex-basis: 100%; /* eigene Zeile unter Logo und Name */
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px 8px;
-    margin-top: 10px;
+    gap: 6px 8px;
+    margin-top: 12px;
 }
 
 nav a {
@@ -138,12 +204,12 @@ nav a {
 }
 
 nav a:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.5);
 }
 
 nav a.active {
-    background: #f3f1ec;
-    color: #775420;
+    background: var(--creme);
+    color: var(--gruen);
 }
 
 .container {
@@ -172,7 +238,7 @@ h1, h2, h3 {
 }
 
 h2 {
-    color: #775420;
+    color: var(--gruen);
 }
 
 .gallery {
@@ -211,7 +277,7 @@ h2 {
 }
 
 footer {
-    background: #775420;
+    background: var(--gruen);
     color: #fff;
     text-align: center;
     padding: 15px 0;
@@ -228,7 +294,7 @@ footer {
 }
 
 .tabs button.active {
-    background: #775420;
+    background: var(--gruen);
     color: #fff;
 }
 
@@ -325,12 +391,12 @@ footer {
 .social-links a {
     display: inline-flex;
     padding: 4px;
-    color: #775420;
+    color: var(--gruen);
     transition: color 0.2s;
 }
 
 .social-links a:hover {
-    color: #4f3814;
+    color: var(--gruen-dunkel);
 }
 
 .social-links svg {
@@ -503,7 +569,7 @@ footer {
     background: #f3f1ec;
     border-radius: 6px;
     overflow: hidden;
-    color: #775420;
+    color: var(--gruen);
     font-size: 40px;
     font-weight: 600;
 }
