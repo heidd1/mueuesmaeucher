@@ -3,58 +3,28 @@
 <html lang="de">
     <head>
         <meta charset="UTF-8">
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Müüsmäucher Winznau – Kontakt</title>
-        <meta
-            name="description"
-            content="Website des Verein Müüsmäucher Winznau. Gegründet im Jahr 2019. Wir machen zusammen Ausflüge und organisieren gesellige Anlässe für das Dorf und seine Einwohner*innen">
-        <meta
-            property="og:title"
-            content="Website Müüsmäucher - Kontakt">
-        <meta
-            property="og:url"
-            content="https://mueuesmaeucher.ch/kontakt.html">
-        <meta
-            property="og:site_name"
-            content="mueuesmaeucher.ch">
-        <meta
-            property="og:description"
-            content="Website des Verein Müüsmäucher Winznau. Gegründet im Jahr 2019. Wir machen zusammen Ausflüge und organisieren gesellige Anlässe für das Dorf und seine Einwohner*innen">
-        <meta
-            property="og:type"
-            content="website">
-        <meta
-            property="og:image"
-            content="https://mueuesmaeucher.ch/bilder_dokumente/vorschaubilder/social_media.png">
-        <meta
-            property="og:image:width"
-            content="1200">
-        <meta
-            property="og:image:height"
-            content="630">
-        <link
-            rel="canonical"
-            href="https://mueuesmaeucher.ch/">
-        <link
-            rel="preconnect"
-            href="https://fonts.googleapis.com">
-        <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com" crossorigin>
-        <link
-            href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap"
-            rel="stylesheet">
-        <link
-            rel="stylesheet"
-            href="style.css">
+        <meta name="description" content="Website des Verein Müüsmäucher Winznau. Gegründet im Jahr 2019. Wir machen zusammen Ausflüge und organisieren gesellige Anlässe für das Dorf und seine Einwohner*innen">
+        <meta property="og:title" content="Website Müüsmäucher - Kontakt">
+        <meta property="og:url" content="https://mueuesmaeucher.ch/kontakt.html">
+        <meta property="og:site_name" content="mueuesmaeucher.ch">
+        <meta property="og:description" content="Website des Verein Müüsmäucher Winznau. Gegründet im Jahr 2019. Wir machen zusammen Ausflüge und organisieren gesellige Anlässe für das Dorf und seine Einwohner*innen">
+        <meta property="og:type" content="website">
+        <meta property="og:image" content="https://mueuesmaeucher.ch/bilder_dokumente/vorschaubilder/social-media.jpg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <link rel="canonical" href="https://mueuesmaeucher.ch/">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="style.css">
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         <link rel="alternate icon" href="/favicon.png"> <!-- Fallback -->
     </head>
     <body>
         <header>
-            <a href="index.html"><img src="bilder_dokumente/logos/LOGO_Weihnachten.png" alt="Müüsmäucher Winznau – zur Startseite"></a>
+            <a href="index.html"><img src="bilder_dokumente/logos/logo-weihnachten.png" alt="Müüsmäucher Winznau – zur Startseite" width="191" height="240"></a>
             <h1>Müüsmäucher Winznau</h1>
             <nav>
                 <a href="index.html">Startseite</a>
@@ -70,14 +40,14 @@
             <h2>Kontakt</h2>
             <h3>Kontaktformular</h3>
             <p>Nutze bitte das Kontaktformular, um uns eine Nachricht zu senden.</p>
-            <form action="https://formspree.io/f/xrebwdvn" method="POST">
-                <label for="name">Name</label><br>
-                <input type="text" id="name" name="name" autocomplete="name" required><br><br>
-                <label for="email">E-Mail</label><br>
-                <input type="email" id="email" name="email" autocomplete="email" required><br><br>
-                <label for="message">Nachricht</label><br>
-                <textarea id="message" name="message" rows="5" required></textarea><br><br>
-                <input type="text" name="_gotcha" style="display:none">
+            <form class="kontakt-formular" action="https://formspree.io/f/xrebwdvn" method="POST">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" autocomplete="name" required>
+                <label for="email">E-Mail</label>
+                <input type="email" id="email" name="email" autocomplete="email" required>
+                <label for="message">Nachricht</label>
+                <textarea id="message" name="message" rows="5" required></textarea>
+                <input type="text" name="_gotcha" class="honigtopf" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <button type="submit">Nachricht senden</button>
             </form>
             <h3>Mail</h3>

@@ -247,8 +247,12 @@ h2 {
     gap: 15px;
 }
 
+/* width/height im HTML sagen dem Browser das Seitenverhältnis schon vor dem Laden,
+   damit nichts springt. height: auto ist nötig, sonst gilt die Höhe aus dem HTML
+   (z. B. 1066px) und aspect-ratio würde überstimmt. */
 .gallery img {
     width: 100%;
+    height: auto;
     border-radius: 6px;
     cursor: pointer;
     aspect-ratio: 4 / 3;
@@ -381,6 +385,25 @@ footer {
     font-size: 44px;
     line-height: 1;
     padding: 8px 14px;
+}
+
+/* Kontaktformular: Abstände kommen von hier statt von <br><br> im HTML.
+   display: block setzt jedes Feld auf eine eigene Zeile. */
+.kontakt-formular label,
+.kontakt-formular input,
+.kontakt-formular textarea {
+    display: block;
+}
+
+.kontakt-formular input,
+.kontakt-formular textarea {
+    margin: 4px 0 16px;
+}
+
+/* Honigtopf gegen Spam: unsichtbar für Menschen, Bots füllen es trotzdem aus
+   und werden von Formspree daran erkannt. */
+.kontakt-formular .honigtopf {
+    display: none;
 }
 
 .social-links {

@@ -35,6 +35,7 @@ Die Seite besteht aus reinem HTML, CSS und JavaScript. Es gibt kein Framework un
 | `script.js` | Schnee, Bild-Lightbox, Tabs, Höhe des Standplans, Gönner-Funktionen |
 | `bilder_dokumente/` | Alle Fotos, Videos, Logos, Flyer-Bilder und PDFs (Aufbau siehe unten) |
 | `werkzeuge/plan_aktualisieren.py` | Baut einen in Inkscape bearbeiteten Standplan in die Website ein ([Anleitung](#standplan-aktualisieren)) |
+| `werkzeuge/bilder_verkleinern.py` | Verkleinert neue Galerie-Fotos und benennt sie einheitlich ([Anleitung](#neuen-anlass-in-der-galerie-hinzufügen)) |
 | `favicon.svg` / `favicon.png` | Symbol im Browser-Tab. Muss im Hauptordner bleiben, weil Browser es dort suchen. |
 | `CNAME` | Verknüpft die Domain `mueuesmaeucher.ch` mit GitHub Pages. **Nicht löschen.** |
 
@@ -42,18 +43,22 @@ Die Seite besteht aus reinem HTML, CSS und JavaScript. Es gibt kein Framework un
 
 ```
 bilder_dokumente/
-├── 2025_Weihnachtsmarkt/      ← Galerie: ein Ordner pro Anlass, JAHR_Anlass
-├── 2026_Frühlingsanlass/
-├── 2026_Dorfmaeuchete/
-├── logos/                     ← logo.png (normal), LOGO_Weihnachten.png
-├── vorschaubilder/            ← social_media.png, social_media_weihnachtsmarkt.png
+├── 2025-weihnachtsmarkt/      ← Galerie: ein Ordner pro Anlass, jahr-anlass
+├── 2026-fruehlingsanlass/        darin weihnachtsmarkt-01.jpg, -02.jpg, …
+├── 2026-dorfmaeuchete/
+├── logos/                     ← logo.png (normal), logo-weihnachten.png
+├── vorschaubilder/            ← social-media.jpg, social-media-weihnachtsmarkt.jpg
 │                                (Vorschau für geteilte Links, 1200 × 630 px)
-├── flyer/                     ← Seite_1.png … Seite_4.png auf der Startseite, Flyer_vorne.png
-├── dokumente/                 ← ABC_Weihnachtsmarkt.pdf, Speise_und_Getraenkekarte.pdf
+├── flyer/                     ← seite-1.jpg … seite-4.jpg auf der Startseite, flyer-vorne.jpg
+├── dokumente/                 ← abc-weihnachtsmarkt.pdf, speise-und-getraenkekarte.pdf
 └── mitglieder/                ← Porträts für die Seite „Über uns“
 ```
 
-> **Wichtig:** Alle Pfade im Code sind *relativ*, zum Beispiel `bilder_dokumente/flyer/Seite_1.png`. Wenn du eine Datei oder einen Ordner umbenennst oder verschiebst, musst du den Pfad überall im Code anpassen. Sonst fehlt das Bild auf der Website. Mit `Ctrl+Shift+F` in VS Code findest du jede Stelle, an der der alte Name noch vorkommt.
+**Regeln für Dateinamen:** nur Kleinbuchstaben, Bindestriche statt Leerzeichen, keine Umlaute (`ue` statt `ü`), keine Klammern. Leerzeichen und Umlaute funktionieren zwar meistens, machen aber in Adressen und auf manchen Servern Ärger. Fotos als **JPG**, Logos mit durchsichtigem Hintergrund als **PNG**.
+
+**Bildgrössen:** Fotos höchstens 1600 px an der längeren Seite. Jedes `<img>` bekommt `width` und `height` (die echte Grösse in Pixel) sowie `loading="lazy"`. Dann reserviert der Browser den Platz, bevor das Bild da ist, und lädt Bilder erst, wenn man in ihre Nähe scrollt.
+
+> **Wichtig:** Alle Pfade im Code sind *relativ*, zum Beispiel `bilder_dokumente/flyer/seite-1.jpg`. Wenn du eine Datei oder einen Ordner umbenennst oder verschiebst, musst du den Pfad überall im Code anpassen. Sonst fehlt das Bild auf der Website. Mit `Ctrl+Shift+F` in VS Code findest du jede Stelle, an der der alte Name noch vorkommt.
 
 ---
 
@@ -85,7 +90,7 @@ Ein Teil der Website ist nur während der Weihnachtsmarkt-Saison sichtbar. Dazu 
 |---|---|---|
 | Link „Weihnachtsmarkt“ in der Navigation und Button auf der Startseite | Klasse `saison-weihnachtsmarkt` in allen Seiten | **Saison-Schalter** oben in `style.css` |
 | Weihnachtsmarkt-Seite mit Standplan | `weihnachtsmarkt.html`, `261119_Weihnachtsmarkt_Plan.html` | bleibt online, ist aber nicht mehr verlinkt |
-| Weihnachtslogo | `src="bilder_dokumente/logos/LOGO_Weihnachten.png"` im `<header>` jeder Seite | Suchen & Ersetzen mit `bilder_dokumente/logos/logo.png` |
+| Weihnachtslogo | `src="bilder_dokumente/logos/logo-weihnachten.png"` im `<header>` jeder Seite | Suchen & Ersetzen mit `bilder_dokumente/logos/logo.png` |
 | Schneefall und Schnee-Knopf | `body::before` in `style.css`, `initSnowToggle()` in `script.js` | auskommentieren |
 | Weihnachtsmarkt-Text und Flyer auf der Startseite | `index.html`, Abschnitt `<section>` und `homepage-gallery` | Inhalt ersetzen |
 | Tab „Weihnachtsmarkt“ | `aktuelles.html` | Tab ersetzen oder auskommentieren |
@@ -125,27 +130,27 @@ Am besten etwa sechs bis acht Wochen vor dem Markt, sobald Datum und Programm fe
 - [ ] **„Auf einen Blick“** (`<dl class="wm-fakten">`): Datum, Zeit, Ort.
 - [ ] **Programm** (`<ol class="wm-programm">`): Uhrzeiten und Programmpunkte. Auch das `datetime`-Attribut anpassen, zum Beispiel `datetime="2027-12-18T11:00"`. Das ist die maschinenlesbare Version der Uhrzeit.
 - [ ] **Standanmeldung**, solange sie offen ist: einen Abschnitt mit dem Formular über dem ABC einfügen (Vorlage unter [Anmeldeformulare](#anmeldeformulare)). Sobald die Anmeldung geschlossen ist, den Abschnitt wieder entfernen.
-- [ ] **ABC des Markts**: Falls sich etwas geändert hat (Zeiten, Parkplätze, Programm …), das neue PDF als `bilder_dokumente/dokumente/ABC_Weihnachtsmarkt.pdf` speichern und das alte überschreiben.
+- [ ] **ABC des Markts**: Falls sich etwas geändert hat (Zeiten, Parkplätze, Programm …), das neue PDF als `bilder_dokumente/dokumente/abc-weihnachtsmarkt.pdf` speichern und das alte überschreiben.
 - [ ] **Rückblick**: Überschrift „Rückblick JAHR“ und die sechs Bilder auf das Vorjahr umstellen.
 - [ ] Überschriften `<h2>` mit dem neuen Jahr.
 
 #### 3. Standplan (`261119_Weihnachtsmarkt_Plan.html`)
 
 - [ ] Plan in Inkscape anpassen und die Standliste im Werkzeug nachführen. Danach das Werkzeug laufen lassen (siehe [Standplan aktualisieren](#standplan-aktualisieren)).
-- [ ] Neue **Speise- und Getränkekarte** als `bilder_dokumente/dokumente/Speise_und_Getraenkekarte.pdf` speichern und die alte Datei überschreiben. Der Pfad steht in der Zeile `const PDF={…}`.
+- [ ] Neue **Speise- und Getränkekarte** als `bilder_dokumente/dokumente/speise-und-getraenkekarte.pdf` speichern und die alte Datei überschreiben. Der Pfad steht in der Zeile `const PDF={…}`.
 - [ ] Wenn du die Plan-Datei umbenennst, zum Beispiel für ein neues Jahr: in `weihnachtsmarkt.html` **beide** Verweise anpassen, also das `src` des `<iframe>` und den Button „Plan im Vollbild öffnen“.
 
 #### 4. Startseite (`index.html`)
 
 - [ ] Abschnitt „Winznauer Weihnachtsmarkt JAHR“: Datum und Programmliste.
-- [ ] Neue Flyer-Bilder als `bilder_dokumente/flyer/Seite_1.png` bis `Seite_4.png` speichern. Den `alt`-Text jedes Bildes an den neuen Flyer anpassen: Er beschreibt den Inhalt für Menschen, die das Bild nicht sehen können.
+- [ ] Neue Flyer-Bilder als `bilder_dokumente/flyer/seite-1.jpg` bis `seite-4.jpg` speichern (als JPG, höchstens 1600 px hoch). Den `alt`-Text jedes Bildes an den neuen Flyer anpassen: Er beschreibt den Inhalt für Menschen, die das Bild nicht sehen können.
 
 #### 5. Weitere Seiten
 
 - [ ] `aktuelles.html`: Tab „Weihnachtsmarkt JAHR“ aktivieren und aktualisieren.
-- [ ] **Weihnachtslogo**: In allen Seiten `src="bilder_dokumente/logos/logo.png"` durch `src="bilder_dokumente/logos/LOGO_Weihnachten.png"` ersetzen (`Ctrl+Shift+H` in VS Code).
+- [ ] **Weihnachtslogo**: In allen Seiten `src="bilder_dokumente/logos/logo.png"` durch `src="bilder_dokumente/logos/logo-weihnachten.png"` ersetzen (`Ctrl+Shift+H` in VS Code).
 - [ ] **Schnee** wieder einschalten, falls er ausgeschaltet war (siehe [Schnee](#schnee)).
-- [ ] **Vorschaubild** `bilder_dokumente/vorschaubilder/social_media_weihnachtsmarkt.png` (1200 × 630 px) mit dem neuen Datum ersetzen.
+- [ ] **Vorschaubild** `bilder_dokumente/vorschaubilder/social-media-weihnachtsmarkt.jpg` (1200 × 630 px, als JPG) mit dem neuen Datum ersetzen.
 
 #### 6. Prüfen
 
@@ -162,7 +167,7 @@ Am besten in den ersten Tagen nach dem Markt.
 - [ ] **Startseite** (`index.html`): Den Weihnachtsmarkt-Abschnitt und die Flyer-Galerie durch den nächsten Anlass oder einen Dank und Rückblick ersetzen.
 - [ ] **Aktuelles** (`aktuelles.html`): Den Tab „Weihnachtsmarkt“ auskommentieren (`<!-- … -->`) oder durch den nächsten Anlass ersetzen. Genau ein Tab und ein Inhalt brauchen die Klasse `active`.
 - [ ] **Standanmeldung** in `weihnachtsmarkt.html` entfernen, falls sie noch drin ist. Die Seite ist zwar nicht mehr verlinkt, aber über Suchmaschinen noch erreichbar.
-- [ ] **Logo** zurückstellen: in allen Seiten `src="bilder_dokumente/logos/LOGO_Weihnachten.png"` durch `src="bilder_dokumente/logos/logo.png"` ersetzen.
+- [ ] **Logo** zurückstellen: in allen Seiten `src="bilder_dokumente/logos/logo-weihnachten.png"` durch `src="bilder_dokumente/logos/logo.png"` ersetzen.
 - [ ] **Schnee** ausschalten, spätestens im Frühling (siehe [Schnee](#schnee)).
 - [ ] **Fotos** vom Markt in die Galerie stellen (siehe [Galerie](#neuen-anlass-in-der-galerie-hinzufügen)).
 
@@ -185,7 +190,11 @@ Zum Einschalten machst du beides wieder rückgängig.
 
 ### Neuen Anlass in der Galerie hinzufügen
 
-1. Fotos in einen neuen Ordner legen: `bilder_dokumente/JAHR_Anlass/`. Am besten verkleinerst du die Bilder vorher auf etwa 1600 px Breite, damit die Seite schnell lädt.
+1. Fotos in einen neuen Ordner legen, zum Beispiel `bilder_dokumente/2027-weihnachtsmarkt/`. **Kopien** der Fotos verwenden, denn das Werkzeug ersetzt die Dateien. Dann im Terminal:
+   ```
+   python werkzeuge/bilder_verkleinern.py bilder_dokumente/2027-weihnachtsmarkt weihnachtsmarkt
+   ```
+   Das verkleinert alle Fotos auf 1600 px, nennt sie `weihnachtsmarkt-01.jpg`, `-02.jpg` usw. und gibt fertige `<img>`-Zeilen mit Grösse und `loading="lazy"` aus. Einmalig vorher nötig: `pip install pillow`.
 2. In `galerie.html`:
    - **Neues Jahr?** Einen Knopf in `<div class="tabs years">` und einen neuen Block `<div class="year-content" data-year="…">` hinzufügen.
    - **Neuer Anlass in einem bestehenden Jahr?** Im passenden `year-content` einen Knopf in `<div class="tabs events">` und einen Block `<div class="event-content" data-event="…">` mit einer `<div class="gallery">` hinzufügen.
@@ -258,7 +267,7 @@ Danach die Seitenbeschreibung im `<head>` (`description`, `og:description`) wied
 Ein Download-Button ist ein normaler Link mit dem Attribut `download`:
 
 ```html
-<a class="wm-button" href="bilder_dokumente/dokumente/ABC_Weihnachtsmarkt.pdf" download="ABC_Winznauer_Weihnachtsmarkt.pdf">ABC herunterladen (PDF)</a>
+<a class="wm-button" href="bilder_dokumente/dokumente/abc-weihnachtsmarkt.pdf" download="ABC_Winznauer_Weihnachtsmarkt.pdf">ABC herunterladen (PDF)</a>
 ```
 
 - `href` ist der Pfad zur Datei auf der Website.
