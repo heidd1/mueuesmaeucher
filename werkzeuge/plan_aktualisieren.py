@@ -93,8 +93,6 @@ STAENDE = [
      'Karten (fotografie und design), Weihnachtsdeko, second Hand sylvanian Families figuren, gehäkelte Mützen/Körbe/Stirnbänder'),
     (27, 'Einzelstand', 'Are you Nuts?',
      'Gebrannte Mandeln und Cashews'),
-    (28, 'Einzelstand', 'La maison d’amour by nila',
-     'Mini Pancakes'),
 ]
 
 # Was im Festzelt angeboten wird (erscheint beim Klick aufs Zelt, mit Links zu den Karten-PDFs).
@@ -102,8 +100,6 @@ FESTZELT = [
     'Müüsmäucher-Schüblig',
     'Chäsprägu',
     'Verschiedene heisse und kalte Getränke',
-    'Dessert',
-    'Kaffee und Kuchen',
 ]
 FESTZELT_RECT_ID = 'rect470'
 # =====================================================================
