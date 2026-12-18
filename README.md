@@ -72,11 +72,13 @@ Eine Ausnahme ist das Favicon: Es wird mit `/favicon.svg` vom Hauptordner des Se
 
 ## Veröffentlichen
 
-Die Website läuft auf **GitHub Pages**. Sobald Änderungen auf dem Branch `main` landen, ist die Seite nach ein bis zwei Minuten aktualisiert.
+Die Website läuft auf **GitHub Pages**. Veröffentlicht wird der Branch `neuer_branch` (Standard-Branch des Repos [heidd1/mueuesmaeucher](https://github.com/heidd1/mueuesmaeucher)). Sobald Änderungen dort landen, ist die Seite nach ein bis zwei Minuten aktualisiert.
 
 ```
-Änderung machen → lokal prüfen → commit → auf main pushen (oder Branch nach main mergen)
+Änderung machen → lokal prüfen → commit → auf neuer_branch pushen
 ```
+
+Der Branch `main` ist ein veralteter Stand und wird **nicht** veröffentlicht.
 
 ---
 
