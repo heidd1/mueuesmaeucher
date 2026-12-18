@@ -6,6 +6,50 @@ Die Seite besteht aus reinem HTML, CSS und JavaScript. Es gibt kein Framework un
 
 ---
 
+## Technischer Überblick (für die Übernahme)
+
+Alles Wichtige auf einen Blick. Die Kapitel danach beschreiben die wiederkehrenden Arbeiten Schritt für Schritt.
+
+### Betrieb
+
+| Thema | Stand |
+|---|---|
+| **Code** | GitHub-Repo [heidd1/mueuesmaeucher](https://github.com/heidd1/mueuesmaeucher) (Konto heidd1). Für Schreibrechte: *Settings → Collaborators*. |
+| **Hosting** | GitHub Pages aus dem Branch **`neuer_branch`** (Standard-Branch), Ordner `/` (root). Jeder Push dorthin ist nach 1–2 Minuten live. Es gibt keine CI und keinen Build. |
+| **Domain** | `mueuesmaeucher.ch`. Die DNS-Zone liegt bei **Infomaniak** (`ns11/ns12.infomaniak.ch`), die A-Records zeigen auf GitHub Pages (`185.199.108–111.153`). Die Datei `CNAME` im Repo gehört dazu. |
+| **Andere Branches** | `main` und `backup-before-remove-neuer_branch` sind alte Stände und werden nicht veröffentlicht. |
+
+### Externe Dienste
+
+Diese Dienste laufen über fremde Konten. Wer die Website übernimmt, braucht Zugang dazu oder muss sie durch eigene ersetzen.
+
+| Dienst | Wofür | Wo im Code |
+|---|---|---|
+| **Formspree** | Kontaktformular, schickt die Nachrichten per E-Mail | `kontakt.html`, `action="https://formspree.io/f/xrebwdvn"` |
+| **Google Forms** | Anmeldeformular eines Anlasses (als `<iframe>`) | `aktuelles.html` |
+| **RaiseNow** (TWINT) | Spendenknopf für Gönnerinnen und Gönner (Solution-ID `kfpgs`). Das Skript kommt von unpkg. | `goenner.html`, `initGonnerDonation()` in `script.js` |
+| **Google Fonts** | Schrift Oswald | `<head>` jeder Seite |
+| **Facebook, Instagram** | Nur Links im Footer | alle Seiten |
+
+Ausser diesen Diensten gibt es kein Backend, keine Datenbank und kein Tracking.
+
+### Aufbau des Codes
+
+- **7 HTML-Seiten** mit gemeinsamem `style.css` und `script.js`. Header, Navigation und Footer sind in jeder Seite kopiert, es gibt keine Templates. Wenn du die Navigation änderst, musst du das in allen Seiten tun.
+- **`script.js`** ist in Abschnitte gegliedert (`// ===== … =====`). Jede Funktion prüft zuerst, ob ihr Element auf der Seite vorkommt. Darum läuft die Datei auf allen Seiten.
+- **`261119_Weihnachtsmarkt_Plan.html`** ist eine eigenständige Seite mit eigenem CSS, JS und eingebetteter Schrift (Agency FB als Base64). Sie wird per `<iframe>` in `weihnachtsmarkt.html` eingebunden und meldet ihre Höhe per `postMessage`. Die Seite wird nicht von Hand bearbeitet, sondern mit `werkzeuge/plan_aktualisieren.py` aus einem Inkscape-SVG erzeugt ([Anleitung](#standplan-aktualisieren)). Der Name stammt aus der Entstehung (2026-11-19); wenn du ihn änderst, musst du beide Verweise in `weihnachtsmarkt.html` anpassen.
+- **Werkzeuge** (`werkzeuge/`): Python 3. `bilder_verkleinern.py` braucht Pillow (`pip install pillow`), `plan_aktualisieren.py` braucht nur die Standardbibliothek. Für den Standplan brauchst du Inkscape.
+
+### Lokal testen
+
+```
+python -m http.server 8000
+```
+
+Danach ist die Seite unter http://localhost:8000 erreichbar. Mit einem Server statt per Doppelklick funktionieren auch das Favicon (absoluter Pfad `/favicon.svg`) und die Höhenanpassung des eingebetteten Standplans.
+
+---
+
 ## Inhalt
 
 1. [Seiten und Dateien](#seiten-und-dateien)
@@ -49,9 +93,9 @@ bilder_dokumente/
 ├── logos/                     ← logo.png (normal), logo-weihnachten.png
 ├── vorschaubilder/            ← social-media.jpg, social-media-weihnachtsmarkt.jpg
 │                                (Vorschau für geteilte Links, 1200 × 630 px)
-├── flyer/                     ← seite-1.jpg … seite-4.jpg auf der Startseite, flyer-vorne.jpg
+├── flyer/                     ← seite-1.jpg … seite-4.jpg auf der Startseite
 ├── dokumente/                 ← abc-weihnachtsmarkt.pdf, speise-und-getraenkekarte.pdf
-└── mitglieder/                ← Porträts für die Seite „Über uns“
+└── mitglieder/                ← Porträts für „Über uns“ (noch leer, siehe Mitglieder-Fotos)
 ```
 
 **Regeln für Dateinamen:** nur Kleinbuchstaben, Bindestriche statt Leerzeichen, keine Umlaute (`ue` statt `ü`), keine Klammern. Leerzeichen und Umlaute funktionieren zwar meistens, machen aber in Adressen und auf manchen Servern Ärger. Fotos als **JPG**, Logos mit durchsichtigem Hintergrund als **PNG**.
@@ -66,7 +110,7 @@ bilder_dokumente/
 
 Am einfachsten öffnest du `index.html` per Doppelklick im Browser. Fast alles funktioniert so.
 
-Eine Ausnahme ist das Favicon: Es wird mit `/favicon.svg` vom Hauptordner des Servers geladen und erscheint deshalb lokal nicht. Wenn du die Seite genau so sehen willst wie online, nimm die VS-Code-Erweiterung **Live Server** (Rechtsklick auf `index.html` → *Open with Live Server*).
+Ausnahmen sind das Favicon und die Höhe des eingebetteten Standplans. Wenn du die Seite genau so sehen willst wie online, starte einen lokalen Server (siehe [Lokal testen](#lokal-testen)) oder nimm die VS-Code-Erweiterung **Live Server** (Rechtsklick auf `index.html` → *Open with Live Server*).
 
 ---
 
@@ -242,7 +286,7 @@ Bei einem Fehler wird die Plan-Seite **nicht** verändert. Läuft das Werkzeug z
 
 ### Mitglieder-Fotos
 
-Kommen als JPG in den Ordner `bilder_dokumente/mitglieder/`. Der Dateiname muss genau dem Namen in `ueber-uns.html` entsprechen, zum Beispiel `daniel-heid.jpg`. Fehlt ein Foto, blendet die Seite das Bild einfach aus.
+Kommen als JPG in den Ordner `bilder_dokumente/mitglieder/`. Der Ordner existiert noch nicht, weil es noch keine Fotos gibt. Bis dahin zeigt die Seite die Initialen. Der Dateiname muss genau dem Namen in `ueber-uns.html` entsprechen, zum Beispiel `daniel-heid.jpg`. Fehlt ein Foto, blendet die Seite das Bild einfach aus.
 
 ### Anmeldeformulare
 
