@@ -216,19 +216,20 @@ Der Standplan (`261119_Weihnachtsmarkt_Plan.html`) enthält den Inkscape-Plan al
 
 1. **Plan in Inkscape bearbeiten** und als SVG speichern (*Datei → Speichern unter → Inkscape-SVG*). Dabei gilt:
    - Für ein neues Standfeld kopierst du ein bestehendes Feld (`Ctrl+D`) und änderst nur die Nummer. So hat das Feld den richtigen Aufbau.
-   - Im Doppelfeld mit Trennstrich steht links ein Stand, rechts der andere. Steht die Nummer in der Mitte eines Feldes, gehört das ganze Feld zu diesem Stand.
+   - Jedes Standfeld ist ein grünes Rechteck mit seiner Nummer. Steht eine Nummer im Feld, gehört das ganze Feld zu diesem Stand. Im Doppelfeld mit zwei Nummern gehört die linke Hälfte dem linken Stand, die rechte dem rechten.
+   - Felder darfst du frei verschieben, drehen und gruppieren. Die Klickflächen auf der Website folgen dem Rechteck.
    - Die Legende «Stände» darfst du für den Druck im SVG lassen. Das Werkzeug entfernt sie auf der Website, weil dort rechts eine klickbare Liste steht.
 2. **Standliste nachführen:** Öffne `werkzeuge/plan_aktualisieren.py` und passe ganz oben die Liste `STAENDE` an, einen Eintrag pro Stand:
    ```python
-   (28, 'Einzelstand', 'La maison d’amour by nila',
-    'Mini Pancakes'),
+   (26, 'Einzelstand', 'Are you Nuts?',
+    'Gebrannte Mandeln und Cashews'),
    ```
    Das sind Nummer, Grösse, Name und Angebot. Die Nummer muss gleich sein wie im Plan. Das Angebot am Festzelt steht direkt darunter in der Liste `FESTZELT`.
 3. **Werkzeug laufen lassen** (im Terminal von VS Code, im Projektordner):
    ```
    python werkzeuge/plan_aktualisieren.py "C:\Pfad\zum\Plan.svg"
    ```
-   Wenn alles passt, erscheint `Fertig: 28 Stände und das Festzelt … eingebaut.`
+   Wenn alles passt, erscheint `Fertig: 26 Stände und das Festzelt … eingebaut.`
 4. **Prüfen:** Öffne den Plan im Browser und klicke ein paar Stände an. Sind Name und Angebot richtig? Leuchtet das richtige Feld orange?
 
 **Fehlermeldungen** sagen, was nicht stimmt. Zum Beispiel:
