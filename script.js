@@ -23,7 +23,7 @@ function applySnow(on) {
 applySnow(readSnowPreference());
 
 document.addEventListener('DOMContentLoaded', () => {
-    initSnowToggle();
+    // initSnowToggle(); // Schnee-Knopf aus (nach dem Weihnachtsmarkt)
     const lightbox = createLightbox();
     initGalleries(lightbox);
     initGalerieTabs();

@@ -25,7 +25,7 @@
    Nächstes Jahr:   die Zeile wieder auskommentieren.
    ============================================================ */
 .saison-weihnachtsmarkt {
-    /* display: none !important; */
+    display: none !important;
 }
 
 html, body {
@@ -41,6 +41,8 @@ body {
     overflow-x: hidden;
 }
 
+/* Schnee ausgeschaltet (nach dem Weihnachtsmarkt). Zum Einschalten
+   die Kommentarzeichen um diesen Block entfernen.
 body::before {
     content: "";
     position: fixed;
@@ -55,6 +57,7 @@ body::before {
     background-position: 0 0, 40px 30px, 70px 100px;
     animation: snowfall 12s linear infinite;
 }
+*/
 
 @keyframes snowfall {
     0% {
