@@ -13,15 +13,15 @@ Was das Skript macht:
   1. Es ersetzt das SVG in der Plan-Seite durch das neue SVG.
   2. Es übernimmt den Bildausschnitt der Webseite (der Plan beginnt bei x=300).
   3. Es entfernt die gedruckte Legende "Stände" (die Webseite hat eine klickbare Liste).
-  4. Es legt in jedes Standfeld eine unsichtbare Klickfläche und eine orange
-     Hervorhebung. Ob das Feld links, rechts oder ganz zu einem Stand gehört,
-     liest es aus der Position der Nummer im Feld.
+  4. Es legt auf jedes Standfeld (grünes Rechteck) eine unsichtbare Klickfläche
+     und eine orange Hervorhebung. Steht eine Nummer im Feld, gehört es ganz zu
+     diesem Stand; stehen zwei darin, gehört die linke Hälfte dem linken Stand.
   5. Es schreibt die Liste STAENDE (unten) als Daten in die Seite.
 
 Voraussetzungen im SVG (so wie es in Inkscape aufgebaut ist):
-  - Jedes Standfeld ist eine Gruppe mit einer id, die mit "g3" beginnt
-    (entsteht automatisch, wenn man ein bestehendes Feld kopiert).
-  - Die Standnummer steht als Text im Feld.
+  - Jedes Standfeld ist ein grünes Rechteck (Füllung #004900), gefolgt von seiner
+    Nummer als Text (entsteht automatisch, wenn man ein bestehendes Feld kopiert).
+    Felder dürfen verschoben, gedreht und gruppiert sein.
   - Das Festzelt ist das Rechteck mit der id FESTZELT_RECT_ID und trägt den Text "Festzelt".
 
 Die übrige Seite (Design, Schriften, Klick-Logik, PDF-Links) bleibt unverändert.
@@ -75,23 +75,21 @@ STAENDE = [
      'Handarbeiten aus Stoff, Wolle und anderen Materialien: Taschen, Etuis, Kissen, Dekosachen, etc.'),
     (18, 'Einzelstand', "Waldy's Honky Tonk",
      'Hot Toddy, Whiskydegustation'),
-    (19, 'Einzelstand', 'Saanaryx',
-     'Handgemachte Naturseifen, feste Shampoos und Conditioner, Körperbutter, Balsame, natürliche Pflegeprodukte sowie liebevoll zusammengestellte Geschenksets und kleine Wohlfühlrituale – sorgfältig von Hand in der Schweiz hergestellt.'),
-    (20, 'Einzelstand', 'dis Voguhuus',
+    (19, 'Einzelstand', 'dis Voguhuus',
      'Selber hergestellte Vogelhäuser, Nistkästen und Futterstationen die mit viel Liebe bemalt wurden. Dazu Insektenhotels.'),
-    (21, 'Doppelstand', "Ursi's Gewürzwelt & Lilo's Art",
+    (20, 'Doppelstand', "Ursi's Gewürzwelt & Lilo's Art",
      "Gewürze, Risotto's, Backmischungen, Konfis, Chutneys"),
-    (22, 'Einzelstand', 'Lostorfer Natur Produkte',
+    (21, 'Einzelstand', 'Lostorfer Natur Produkte',
      'getrocknete Früchte, Gemüse, Tee, Pilze, verschiedenes Gebäck, Sirup, Konfitüre und Likör'),
-    (23, 'Einzelstand', 'Bücherverkauf Kirche',
+    (22, 'Einzelstand', 'Bücherverkauf Kirche',
      'Bücher, Karten, kleine Geschenke, Bhaltis'),
-    (24, 'Doppelstand', "GUBU'S HANDWÄRCH",
+    (23, 'Doppelstand', "GUBU'S HANDWÄRCH",
      'Kinderstühle (gehäkelt), Oberteile, Holzbrand (kein Laser), Gestricktes, Genähtes, Gutes aus Küche und Garten.'),
-    (25, 'Doppelstand', 'NatURkraft Kristalle und Kräuter',
+    (24, 'Doppelstand', 'NatURkraft Kristalle und Kräuter',
      'selbstgemachte Pflegeprodukte Salbe, Massageöle, Roll-ons, Räucherpralinen, Badekugeln, Naturschmuck, Bergkristalle, Edelsteine'),
-    (26, 'Einzelstand', 'E&A',
+    (25, 'Einzelstand', 'E&A',
      'Karten (fotografie und design), Weihnachtsdeko, second Hand sylvanian Families figuren, gehäkelte Mützen/Körbe/Stirnbänder'),
-    (27, 'Einzelstand', 'Are you Nuts?',
+    (26, 'Einzelstand', 'Are you Nuts?',
      'Gebrannte Mandeln und Cashews'),
 ]
 
@@ -103,9 +101,6 @@ FESTZELT = [
 ]
 FESTZELT_RECT_ID = 'rect470'
 # =====================================================================
-
-FELD_BREITE, FELD_HOEHE, HALB = 90.708664, 37.795277, 45.354332
-
 
 def abbrechen(meldung):
     sys.exit('FEHLER: ' + meldung)
@@ -173,41 +168,73 @@ def main():
         print('Hinweis: keine Legende (Gruppe "g2") gefunden – nichts entfernt.')
 
     # 4. Standfelder mit Klickflächen versehen
+    #    Ein Standfeld ist ein grünes Rechteck (fill:#004900). Seine Nummer(n) sind die
+    #    Texte, die danach auf derselben Ebene folgen, bis zum nächsten grünen Rechteck
+    #    oder bis die Gruppe endet. Eine Nummer: das ganze Rechteck gehört dem Stand.
+    #    Zwei Nummern (Doppelfeld mit Trennstrich): links ein Stand, rechts der andere.
+    #    Klickfläche und Hervorhebung übernehmen Lage und Drehung des Rechtecks, darum
+    #    dürfen Felder in Inkscape frei verschoben, gedreht und verschachtelt sein.
+    s = re.sub(r'<rect\b[^>]*\bclass="(?:hit|hl)"[^>]*/>', '', s)   # alte Klickflächen weg
     gefunden = []
+    gruen = re.compile(r'<rect\b[^>]*fill:#004900[^>]*/>')
+    text_re = re.compile(r'<text\b[^>]*>(?:(?!</text>).)*?<tspan[^>]*>\s*(\d+)\s*</tspan>\s*</text>', re.S)
+    einfuegen = []   # (position, text)
 
-    def feld(m):
-        kopf, inhalt = m.group(1), m.group(2)
-        texte = re.findall(r'<text[^>]*\bx="([^"]+)"[^>]*>(?:(?!</text>).)*?<tspan[^>]*>([^<]*)</tspan>', inhalt, re.S)
-        plaetze = []  # (x, breite, nummer)
-        for x, text in texte:
-            text = text.strip()
-            if not text.isdigit():
-                continue
-            nr = int(text)
+    def attr(el, name):
+        m = re.search(r'\s%s="([^"]*)"' % name, el)
+        return m.group(1) if m else None
+
+    for m in gruen.finditer(s):
+        el = m.group(0)
+        if attr(el, 'id') == FESTZELT_RECT_ID:
+            continue
+        # Bereich des Feldes: bis zum nächsten grünen Rechteck oder Ende der Gruppe
+        tiefe = 0
+        naechstes = gruen.search(s, m.end())
+        grenze = naechstes.start() if naechstes else len(s)
+        texte = []
+        for t in re.finditer(r'<g\b|</g>|<text\b', s[m.end():grenze]):
+            pos = m.end() + t.start()
+            if t.group(0) == '<g':
+                tiefe += 1
+            elif t.group(0) == '</g>':
+                tiefe -= 1
+                if tiefe < 0:
+                    break
+            elif tiefe == 0:
+                tm = text_re.match(s, pos)
+                if tm:
+                    texte.append(tm)
+        if not texte:
+            continue
+        x, y = float(attr(el, 'x') or 0), float(attr(el, 'y') or 0)
+        b, h = float(attr(el, 'width')), float(attr(el, 'height'))
+        tf = attr(el, 'transform')
+        tf = ' transform="%s"' % tf if tf else ''
+        if len(texte) == 1:
+            plaetze = [(x, b, int(texte[0].group(1)))]
+        elif len(texte) == 2:
+            mitte = x + b / 2
+            plaetze = [(x if float(attr(t.group(0), 'x')) < mitte else mitte, b / 2, int(t.group(1)))
+                       for t in texte]
+            if plaetze[0][0] == plaetze[1][0]:
+                abbrechen('Im Doppelfeld %s stehen beide Nummern auf derselben Seite.' % '/'.join(t.group(1) for t in texte))
+        else:
+            abbrechen('Ein Standfeld enthält mehr als zwei Nummern: %s' % [t.group(1) for t in texte])
+        hl, hit = '', ''
+        for px, pb, nr in plaetze:
             if nr not in index_von:
                 abbrechen('Im Plan steht Stand %d, aber in STAENDE fehlt er.' % nr)
-            x = abs(float(x))  # gedrehte Felder haben negative x-Werte
-            if abs(x - HALB) < 2:
-                plaetze.append((0.0, FELD_BREITE, nr))   # Nummer in der Mitte: ganzes Feld
-            elif x < HALB:
-                plaetze.append((0.0, HALB, nr))          # linke Hälfte
-            else:
-                plaetze.append((HALB, HALB, nr))         # rechte Hälfte
-        if not plaetze:
-            return m.group(0)
-        hl = ''.join('<rect class="hl" data-i="%d" x="%s" y="0" width="%s" height="%s" rx="5"/>'
-                     % (index_von[nr], zahl(x), zahl(b), zahl(FELD_HOEHE)) for x, b, nr in plaetze)
-        hit = ''
-        for x, b, nr in plaetze:
             gefunden.append(nr)
+            geo = 'x="%s" y="%s" width="%s" height="%s"%s' % (zahl(px), zahl(y), zahl(pb), zahl(h), tf)
             label = html.escape('Stand %d %s' % (nr, STAENDE[index_von[nr]][2]), quote=True)
-            hit += ('<rect class="hit" data-i="%d" x="%s" y="0" width="%s" height="%s" tabindex="0" '
-                    'role="button" aria-label="%s"/>' % (index_von[nr], zahl(x), zahl(b), zahl(FELD_HOEHE), label))
-        kopf = kopf[:-1] + ' class="stand">'
-        ende_hintergrund = inhalt.find('/>') + 2   # hl direkt über dem grünen Hintergrund
-        return kopf + inhalt[:ende_hintergrund] + hl + inhalt[ende_hintergrund:] + hit + '</g>'
-
-    s = re.sub(r'(<g id="g3[^"]*"[^>]*>)(.*?)</g>', feld, s, flags=re.S)
+            hl += '<rect class="hl" data-i="%d" %s rx="5"/>' % (index_von[nr], geo)
+            hit += ('<rect class="hit" data-i="%d" %s tabindex="0" role="button" aria-label="%s"/>'
+                    % (index_von[nr], geo, label))
+        einfuegen.append((m.end(), hl))            # Hervorhebung direkt über dem grünen Feld
+        einfuegen.append((texte[-1].end(), hit))   # Klickfläche über der Nummer
+    for pos, text in sorted(einfuegen, key=lambda e: e[0], reverse=True):
+        s = s[:pos] + text + s[pos:]
 
     doppelt = sorted({nr for nr in gefunden if gefunden.count(nr) > 1})
     if doppelt:
