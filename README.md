@@ -88,19 +88,22 @@ Danach ist die Seite unter http://localhost:8000 erreichbar. Mit einem Server st
 ```
 bilder_dokumente/
 ├── 2025-weihnachtsmarkt/      ← Galerie: ein Ordner pro Anlass, jahr-anlass
-├── 2026-fruehlingsanlass/        darin weihnachtsmarkt-01.jpg, -02.jpg, …
+├── 2026-fruehlingsanlass/        darin weihnachtsmarkt-01.jpg, -02.jpg, … (1600 px)
+├── 2026-weihnachtsmarkt/         und vorschau/ mit denselben Namen (800 px, für die Kacheln)
 ├── 2026-dorfmaeuchete/
 ├── logos/                     ← logo.png (normal), logo-weihnachten.png
 ├── vorschaubilder/            ← social-media.jpg, social-media-weihnachtsmarkt.jpg
 │                                (Vorschau für geteilte Links, 1200 × 630 px)
 ├── flyer/                     ← seite-1.jpg … seite-4.jpg auf der Startseite
 ├── dokumente/                 ← abc-weihnachtsmarkt.pdf, speise-und-getraenkekarte.pdf
-└── mitglieder/                ← Porträts für „Über uns“ (noch leer, siehe Mitglieder-Fotos)
+└── mitglieder/                ← Porträts für „Über uns“, vorname-nachname.jpg (600 × 800 px)
 ```
 
 **Regeln für Dateinamen:** nur Kleinbuchstaben, Bindestriche statt Leerzeichen, keine Umlaute (`ue` statt `ü`), keine Klammern. Leerzeichen und Umlaute funktionieren zwar meistens, machen aber in Adressen und auf manchen Servern Ärger. Fotos als **JPG**, Logos mit durchsichtigem Hintergrund als **PNG**.
 
 **Bildgrössen:** Fotos höchstens 1600 px an der längeren Seite. Jedes `<img>` bekommt `width` und `height` (die echte Grösse in Pixel) sowie `loading="lazy"`. Dann reserviert der Browser den Platz, bevor das Bild da ist, und lädt Bilder erst, wenn man in ihre Nähe scrollt.
+
+**Vorschaubilder:** In einer `<div class="gallery">` zeigt jede Kachel ein kleines Vorschaubild aus dem Unterordner `vorschau/` (`src`). Das grosse Bild steht in `data-gross` und wird erst geladen, wenn man die Kachel anklickt. So lädt die Galerie etwa dreimal schneller. `bilder_verkleinern.py` erzeugt beides und gibt die fertigen Zeilen aus. Fehlt `data-gross`, zeigt die Lightbox einfach das `src`-Bild.
 
 > **Wichtig:** Alle Pfade im Code sind *relativ*, zum Beispiel `bilder_dokumente/flyer/seite-1.jpg`. Wenn du eine Datei oder einen Ordner umbenennst oder verschiebst, musst du den Pfad überall im Code anpassen. Sonst fehlt das Bild auf der Website. Mit `Ctrl+Shift+F` in VS Code findest du jede Stelle, an der der alte Name noch vorkommt.
 
@@ -240,12 +243,13 @@ Zum Einschalten machst du beides wieder rückgängig.
    ```
    python werkzeuge/bilder_verkleinern.py bilder_dokumente/2027-weihnachtsmarkt weihnachtsmarkt
    ```
-   Das verkleinert alle Fotos auf 1600 px, nennt sie `weihnachtsmarkt-01.jpg`, `-02.jpg` usw. und gibt fertige `<img>`-Zeilen mit Grösse und `loading="lazy"` aus. Einmalig vorher nötig: `pip install pillow`.
+   Das verkleinert alle Fotos auf 1600 px, nennt sie `weihnachtsmarkt-01.jpg`, `-02.jpg` usw., legt die Vorschaubilder in `vorschau/` an und gibt fertige `<img>`-Zeilen mit Grösse und `loading="lazy"` aus. Einmalig vorher nötig: `pip install pillow`.
 2. In `galerie.html`:
    - **Neues Jahr?** Einen Knopf in `<div class="tabs years">` und einen neuen Block `<div class="year-content" data-year="…">` hinzufügen.
    - **Neuer Anlass in einem bestehenden Jahr?** Im passenden `year-content` einen Knopf in `<div class="tabs events">` und einen Block `<div class="event-content" data-event="…">` mit einer `<div class="gallery">` hinzufügen.
 3. **Achtung bei den Nummern:** `data-year-index` am Knopf ist die **Position** des `year-content`-Blocks im HTML, gezählt ab 0 von oben. Das Jahr ist damit nicht gemeint. Gleich verhält es sich mit `data-event-index` und den `event-content`-Blöcken innerhalb eines Jahres.
 4. Das Jahr, das beim Öffnen sichtbar sein soll, bekommt am Knopf **und** am `year-content` die Klasse `active`.
+   Die Anlässe eines Jahres stehen **chronologisch** (ältester zuerst). Beim Wählen eines Jahres öffnet sich automatisch der neuste, also der letzte Anlass. Neue Anlässe kommen darum immer ans Ende.
 5. Jedes Bild braucht einen `alt`-Text, zum Beispiel `alt="Impression vom Weihnachtsmarkt 2026, Bild 3 von 40"`.
 
 Bilder in einer `<div class="gallery">` öffnen sich automatisch gross in der Lightbox. Dafür musst du nichts weiter tun.
@@ -286,7 +290,9 @@ Bei einem Fehler wird die Plan-Seite **nicht** verändert. Läuft das Werkzeug z
 
 ### Mitglieder-Fotos
 
-Kommen als JPG in den Ordner `bilder_dokumente/mitglieder/`. Der Ordner existiert noch nicht, weil es noch keine Fotos gibt. Bis dahin zeigt die Seite die Initialen. Der Dateiname muss genau dem Namen in `ueber-uns.html` entsprechen, zum Beispiel `daniel-heid.jpg`. Fehlt ein Foto, blendet die Seite das Bild einfach aus.
+Kommen als JPG in den Ordner `bilder_dokumente/mitglieder/`, zugeschnitten auf Hochformat 3:4 und verkleinert auf **600 × 800 px** (je etwa 75 KB). Der Dateiname muss genau dem Namen in `ueber-uns.html` entsprechen, zum Beispiel `daniel-heid.jpg`. Fehlt ein Foto, zeigt die Seite stattdessen die Initialen.
+
+Ein neues Mitglied bekommt in `ueber-uns.html` eine Kopie eines bestehenden `<figure class="mitglied">`-Blocks mit angepasstem Namen, Initialen und Dateinamen.
 
 ### Anmeldeformulare
 

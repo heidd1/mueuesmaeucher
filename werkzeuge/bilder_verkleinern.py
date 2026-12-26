@@ -16,7 +16,9 @@ Das Werkzeug
   3. verkleinert sie auf höchstens 1600 px an der längeren Seite,
   4. speichert sie als weihnachtsmarkt-01.jpg, weihnachtsmarkt-02.jpg, …
      und löscht die Originale im Ordner (behalte also eine Kopie anderswo!),
-  5. gibt die fertigen <img>-Zeilen aus, die du in galerie.html einfügen kannst.
+  5. legt im Unterordner vorschau/ kleine Vorschaubilder (800 px) für die
+     Kacheln an. Die Lightbox zeigt beim Anklicken das grosse Bild (data-gross),
+  6. gibt die fertigen <img>-Zeilen aus, die du in galerie.html einfügen kannst.
 
 Voraussetzung: Python und die Bildbibliothek Pillow (einmalig: pip install pillow).
 """
@@ -32,6 +34,8 @@ except ImportError:
 
 MAX_KANTE = 1600   # längere Seite in Pixel
 QUALITAET = 80     # JPG-Qualität: 80 ist von blossem Auge nicht vom Original zu unterscheiden
+VORSCHAU_KANTE = 800   # Vorschaubilder für die Kacheln (scharf auch auf Retina-Bildschirmen)
+VORSCHAU_QUALITAET = 75
 ENDUNGEN = {'.jpg', '.jpeg', '.png'}
 
 
@@ -71,13 +75,20 @@ def main():
     for quelle in bilder:
         quelle.unlink()
 
+    vorschau_ordner = ordner / 'vorschau'
+    vorschau_ordner.mkdir(exist_ok=True)
     zeilen = []
-    for nummer, (tmp, (breite, hoehe)) in enumerate(zwischen, start=1):
+    for nummer, (tmp, _) in enumerate(zwischen, start=1):
         fertig = ordner / f'{name}-{nummer:0{stellen}d}.jpg'
         tmp.rename(fertig)
-        pfad = fertig.as_posix()
+        vorschau = vorschau_ordner / fertig.name
+        with Image.open(fertig) as bild:
+            bild.thumbnail((VORSCHAU_KANTE, VORSCHAU_KANTE), Image.LANCZOS)
+            bild.save(vorschau, 'JPEG', quality=VORSCHAU_QUALITAET, optimize=True, progressive=True)
+            breite, hoehe = bild.size
         zeilen.append(
-            f'<img src="{pfad}" alt="Impression vom {name.capitalize()}, Bild {nummer} von {len(zwischen)}" '
+            f'<img src="{vorschau.as_posix()}" data-gross="{fertig.as_posix()}" '
+            f'alt="Impression vom {name.capitalize()}, Bild {nummer} von {len(zwischen)}" '
             f'width="{breite}" height="{hoehe}" loading="lazy" decoding="async">'
         )
 

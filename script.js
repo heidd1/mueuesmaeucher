@@ -86,7 +86,8 @@ function createLightbox() {
     let returnFocusTo = null;
 
     const show = () => {
-        lightboxImg.src = images[index].src;
+        // Kachel zeigt das kleine Vorschaubild, die Lightbox das grosse (data-gross).
+        lightboxImg.src = images[index].dataset.gross || images[index].src;
         lightboxImg.alt = images[index].alt;
     };
 
@@ -214,7 +215,9 @@ function initGalerieTabs() {
         yearContents.forEach((year, index) => {
             year.classList.toggle('active', index === yearIndex);
         });
-        openEvent(yearContents[yearIndex], 0);
+        // Anlässe stehen im HTML chronologisch: der neuste (letzte) ist zuerst offen.
+        const year = yearContents[yearIndex];
+        openEvent(year, year.querySelectorAll('.event-content').length - 1);
     };
 
     yearButtons.forEach((button) => {
