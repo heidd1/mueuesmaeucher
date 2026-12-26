@@ -7,13 +7,12 @@
    Grün und Beige sind die Farben aus Wappen, Standplan und ABC.
    --gruen:        Header, Footer, aktiver Tab, Überschriften, Fokusrahmen
    --gruen-dunkel: Hover-Zustand (Maus darüber) bei grünen Elementen
-   --beige:        Seitenhintergrund links und rechts vom weissen Inhalt
-   --creme:        helle Flächen auf Grün (Logo-Hintergrund, aktive Seite im Menü) */
+   --beige:        Seitenhintergrund links und rechts vom weissen Inhalt, Schrift und helle
+                   Flächen auf Grün (Logo-Hintergrund, aktive Seite im Menü) */
 :root {
     --gruen: #004900;
     --gruen-dunkel: #003300;
     --beige: #e9ddaf;
-    --creme: #f6efd8;
 }
 
 /* ===================== SAISON-SCHALTER =====================
@@ -97,7 +96,7 @@ header :focus-visible,
    Seitlich 60px Abstand, damit der Schnee-Knopf (oben rechts) nichts überdeckt. */
 header {
     background: var(--gruen);
-    color: #fff;
+    color: var(--beige);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -119,7 +118,7 @@ header img {
     height: 100px;
     padding: 10px;
     object-fit: contain;
-    background: var(--creme);
+    background: var(--beige);
     border-radius: 50%;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
@@ -163,9 +162,9 @@ header h1 {
     place-items: center;
     padding: 0;
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(233, 221, 175, 0.5); /* --beige, halb durchsichtig */
     border-radius: 50%;
-    color: #fff;
+    color: var(--beige);
     cursor: pointer;
     transition: background 0.2s, opacity 0.2s;
 }
@@ -198,7 +197,7 @@ nav {
 }
 
 nav a {
-    color: #fff;
+    color: var(--beige);
     text-decoration: none;
     font-weight: 600;
     padding: 6px 14px;
@@ -211,7 +210,7 @@ nav a:hover {
 }
 
 nav a.active {
-    background: var(--creme);
+    background: var(--beige);
     color: var(--gruen);
 }
 
@@ -285,7 +284,7 @@ h2 {
 
 footer {
     background: var(--gruen);
-    color: #fff;
+    color: var(--beige);
     text-align: center;
     padding: 15px 0;
     font-size: 14px;
@@ -302,7 +301,7 @@ footer {
 
 .tabs button.active {
     background: var(--gruen);
-    color: #fff;
+    color: var(--beige);
 }
 
 .tabs {
@@ -555,7 +554,7 @@ footer {
 
 .wm-button:hover {
     background: var(--wm-gruen);
-    color: #fff;
+    color: var(--beige);
 }
 
 .wm-formular {
