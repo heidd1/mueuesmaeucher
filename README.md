@@ -331,7 +331,6 @@ Ein Download-Button ist ein normaler Link mit dem Attribut `download`:
 
 ## Jahreswechsel
 
-Im Januar:
+Die Jahreszahl im Footer (`© …`) musst du **nicht** mehr ändern: `script.js` (`setFooterYear()`) setzt beim Laden jeder Seite das aktuelle Jahr ein. Die Zahl in `<span class="jahr">` im HTML ist nur der Ersatz, falls JavaScript nicht läuft. Du kannst sie gelegentlich nachführen, nötig ist das nicht.
 
-- [ ] In **allen Seiten** im Footer `&copy; 2026` auf das neue Jahr ändern (`Ctrl+Shift+H`: `&copy; 2026` → `&copy; 2027`).
-- [ ] In `galerie.html` ein neues Jahr anlegen, sobald es die ersten Fotos gibt.
+- [ ] In `galerie.html` ein neues Jahr anlegen, sobald es die ersten Fotos gibt (siehe [Galerie](#neuen-anlass-in-der-galerie-hinzufügen)).

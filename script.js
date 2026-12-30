@@ -23,6 +23,7 @@ function applySnow(on) {
 applySnow(readSnowPreference());
 
 document.addEventListener('DOMContentLoaded', () => {
+    setFooterYear();
     // initSnowToggle(); // Schnee-Knopf aus (nach dem Weihnachtsmarkt)
     const lightbox = createLightbox();
     initGalleries(lightbox);
@@ -31,6 +32,16 @@ document.addEventListener('DOMContentLoaded', () => {
     initGonnerDonation();
     initPlanFrame();
 });
+
+// ===================== Jahreszahl im Footer =====================
+// Setzt das aktuelle Jahr ein, damit niemand es im Januar von Hand ändern muss.
+// Im HTML steht eine Jahreszahl als Ersatz, falls JavaScript nicht läuft.
+function setFooterYear() {
+    const year = String(new Date().getFullYear());
+    document.querySelectorAll('footer .jahr').forEach((span) => {
+        span.textContent = year;
+    });
+}
 
 function initSnowToggle() {
     const header = document.querySelector('header');
